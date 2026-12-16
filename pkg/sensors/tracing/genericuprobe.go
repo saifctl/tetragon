@@ -193,7 +193,7 @@ func init() {
 	feats.RegisterFeatureRule(sectionUprobes, feats.FeatureRule{
 		Desc:  "Override action with sopath on a uprobe",
 		Match: feats.AllOf(selectors.HasOverride, selectors.HasSODynamic),
-		Feats: append([]bpf.FeatureProbe{bpf.ProbeWriteUserFeature}, feats.Kfuncs("bpf_iter_task_vma_new")...),
+		Feats: append([]bpf.FeatureProbe{bpf.ProbeWriteUserFeature}, bpf.IterTaskVMANewFeature),
 	})
 }
 
