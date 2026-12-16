@@ -29,12 +29,12 @@ func init() {
 	RegisterGlobalFeatureRule(FeatureRule{
 		Desc:  "SubString operator",
 		Match: MatchOperator(selectors.SelectorOpSubString),
-		Feats: Kfuncs("bpf_strnstr"),
+		Feats: []bpf.FeatureProbe{bpf.StrnstrFeature},
 	})
 	RegisterGlobalFeatureRule(FeatureRule{
 		Desc:  "SubStringIgnCase operator",
 		Match: MatchOperator(selectors.SelectorOpSubStringIgnCase),
-		Feats: Kfuncs("bpf_strncasestr"),
+		Feats: []bpf.FeatureProbe{bpf.StrncasestrFeature},
 	})
 	// The BPF code that evaluates CEL filters uses BPF-to-BPF calls and is
 	// only in the large programs, which would otherwise handle the filter as
@@ -58,19 +58,6 @@ func init() {
 // bpf.LargeProgsFeature, which reports whether the kernel supports them, it
 // also depends on --force-small-progs.
 var LargeProgsEnabledFeature = bpf.FeatureProbe{Name: "large_progs_enabled", Fn: config.EnableLargeProgs}
-
-// Kfuncs returns in-place FeatureProbes checking for the availability of the
-// given kfuncs.
-func Kfuncs(names ...string) []bpf.FeatureProbe {
-	feats := make([]bpf.FeatureProbe, 0, len(names))
-	for _, name := range names {
-		feats = append(feats, bpf.FeatureProbe{
-			Name: name,
-			Fn:   func() bool { return bpf.HasKfunc(name) },
-		})
-	}
-	return feats
-}
 
 // SelectorMatcher reports whether selectors use some construct. The
 // selectors.Has* helpers can be used as matchers.
